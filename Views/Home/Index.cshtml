@@ -1,0 +1,133 @@
+@model IEnumerable<Product>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="text-center mb-5">
+    <h1 class="display-4">Welcome to Sales Management System</h1>
+    <p class="lead">Manage your products and orders efficiently</p>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-box-seam display-3 text-primary"></i>
+                    <h5 class="card-title mt-3">Total Products</h5>
+                    <p class="display-6">@ViewBag.TotalProducts</p>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-primary btn-sm">View Products</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-cart-check display-3 text-success"></i>
+                    <h5 class="card-title mt-3">Total Orders</h5>
+                    <p class="display-6">@ViewBag.TotalOrders</p>
+                    <a asp-controller="Orders" asp-action="Index" class="btn btn-success btn-sm">View Orders</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-exclamation-triangle display-3 text-warning"></i>
+                    <h5 class="card-title mt-3">Low Stock Items</h5>
+                    <p class="display-6">@ViewBag.LowStockProducts</p>
+                    <a asp-controller="Products" asp-action="Index" class="btn btn-warning btn-sm">Check Stock</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0"><i class="bi bi-star"></i> Recent Products</h4>
+        </div>
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="row">
+                    @foreach (var product in Model)
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">@product.Name</h5>
+                                    <p class="card-text text-muted">@product.Description</p>
+                                    <p class="card-text">
+                                        <strong>Price:</strong> @product.Price.ToString("C")<br />
+                                        <strong>Stock:</strong> @product.StockQuantity units
+                                    </p>
+                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-outline-primary">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-center text-muted">No products available yet.</p>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body text-center p-5">
+                    <i class="bi bi-shop display-1 text-primary mb-4"></i>
+                    <h2>Get Started Today!</h2>
+                    <p class="lead">Join our sales management system to manage products and track orders efficiently.</p>
+                    <div class="mt-4">
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">
+                            <i class="bi bi-person-plus"></i> Register Now
+                        </a>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-box-seam display-3 text-primary mb-3"></i>
+                    <h5>Product Management</h5>
+                    <p>Create, update, and manage your product inventory with ease.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-cart-check display-3 text-success mb-3"></i>
+                    <h5>Order Tracking</h5>
+                    <p>Place orders and track their status in real-time.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <i class="bi bi-shield-check display-3 text-info mb-3"></i>
+                    <h5>Secure & Reliable</h5>
+                    <p>Your data is protected with industry-standard security.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+}

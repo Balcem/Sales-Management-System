@@ -1,0 +1,137 @@
+@model CreateOrderViewModel
+
+@{
+    ViewData["Title"] = "Create Order";
+    var products = ViewBag.Products as List<Product>;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0"><i class="bi bi-cart-plus"></i> Create New Order</h3>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" id="orderForm">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-4">
+                        <h5>Select Products</h5>
+                        <div id="orderItems">
+                            @if (products != null && products.Any())
+                            {
+                                @for (int i = 0; i < products.Count; i++)
+                                {
+                                    var product = products[i];
+                                    <div class="card mb-2">
+                                        <div class="card-body">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-5">
+                                                    <strong>@product.Name</strong>
+                                                    <p class="text-muted mb-0">@product.Price.ToString("C")</p>
+                                                    <small class="text-muted">Available: @product.StockQuantity</small>
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label">Quantity</label>
+                                                    <input type="number" 
+                                                           name="Items[@i].Quantity" 
+                                                           class="form-control quantity-input" 
+                                                           min="0" 
+                                                           max="@product.StockQuantity" 
+                                                           value="0"
+                                                           data-price="@product.Price"
+                                                           data-index="@i" />
+                                                    <input type="hidden" name="Items[@i].ProductId" value="@product.Id" />
+                                                    <input type="hidden" name="Items[@i].ProductName" value="@product.Name" />
+                                                    <input type="hidden" name="Items[@i].UnitPrice" value="@product.Price" />
+                                                </div>
+                                                <div class="col-md-3 text-end">
+                                                    <label class="form-label">Subtotal</label>
+                                                    <div class="subtotal fw-bold text-success" data-index="@i">$0.00</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> No products available for order.
+                                    <a asp-controller="Products" asp-action="Create">Add products first</a>.
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label">Order Notes (Optional)</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Any special instructions..."></textarea>
+                    </div>
+
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4>Total Amount:</h4>
+                                <h3 class="text-success mb-0">
+                                    <span id="totalAmount">$0.00</span>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Orders
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="bi bi-check-circle"></i> Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const quantityInputs = document.querySelectorAll('.quantity-input');
+            const totalAmountEl = document.getElementById('totalAmount');
+            const submitBtn = document.getElementById('submitBtn');
+
+            function updateTotals() {
+                let total = 0;
+                let hasItems = false;
+
+                quantityInputs.forEach(input => {
+                    const quantity = parseInt(input.value) || 0;
+                    const price = parseFloat(input.dataset.price);
+                    const index = input.dataset.index;
+                    const subtotal = quantity * price;
+
+                    const subtotalEl = document.querySelector(`.subtotal[data-index="${index}"]`);
+                    if (subtotalEl) {
+                        subtotalEl.textContent = '$' + subtotal.toFixed(2);
+                    }
+
+                    if (quantity > 0) {
+                        hasItems = true;
+                    }
+
+                    total += subtotal;
+                });
+
+                totalAmountEl.textContent = '$' + total.toFixed(2);
+                submitBtn.disabled = !hasItems;
+            }
+
+            quantityInputs.forEach(input => {
+                input.addEventListener('input', updateTotals);
+            });
+
+            updateTotals();
+        });
+    </script>
+}

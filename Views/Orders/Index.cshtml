@@ -1,0 +1,86 @@
+@model IEnumerable<Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-cart-check"></i> My Orders</h1>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Place New Order
+    </a>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="row">
+        @foreach (var order in Model)
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>Order #@order.Id</strong>
+                            @if (order.Status == "Pending")
+                            {
+                                <span class="badge bg-warning">@order.Status</span>
+                            }
+                            else if (order.Status == "Processing")
+                            {
+                                <span class="badge bg-info">@order.Status</span>
+                            }
+                            else if (order.Status == "Completed")
+                            {
+                                <span class="badge bg-success">@order.Status</span>
+                            }
+                            else if (order.Status == "Cancelled")
+                            {
+                                <span class="badge bg-danger">@order.Status</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <i class="bi bi-calendar"></i> <strong>Date:</strong> @order.OrderDate.ToString("MMM dd, yyyy HH:mm")
+                        </p>
+                        <p class="mb-2">
+                            <i class="bi bi-box-seam"></i> <strong>Items:</strong> @order.OrderItems.Count
+                        </p>
+                        <p class="mb-3">
+                            <i class="bi bi-cash"></i> <strong>Total:</strong> 
+                            <span class="text-success fs-5">@order.TotalAmount.ToString("C")</span>
+                        </p>
+                        @if (!string.IsNullOrEmpty(order.Notes))
+                        {
+                            <p class="text-muted"><small><i class="bi bi-sticky"></i> @order.Notes</small></p>
+                        }
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-info btn-sm">
+                                <i class="bi bi-eye"></i> View Details
+                            </a>
+                            @if (order.Status == "Pending")
+                            {
+                                <a asp-action="Cancel" asp-route-id="@order.Id" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-x-circle"></i> Cancel Order
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="card text-center">
+        <div class="card-body p-5">
+            <i class="bi bi-cart-x display-1 text-muted mb-3"></i>
+            <h3>No Orders Yet</h3>
+            <p class="text-muted">You haven't placed any orders yet.</p>
+            <a asp-action="Create" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle"></i> Place Your First Order
+            </a>
+        </div>
+    </div>
+}

@@ -1,0 +1,135 @@
+@model Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0"><i class="bi bi-receipt"></i> Order Details #@Model.Id</h3>
+                    @if (Model.Status == "Pending")
+                    {
+                        <span class="badge bg-warning fs-6">@Model.Status</span>
+                    }
+                    else if (Model.Status == "Processing")
+                    {
+                        <span class="badge bg-light text-dark fs-6">@Model.Status</span>
+                    }
+                    else if (Model.Status == "Completed")
+                    {
+                        <span class="badge bg-success fs-6">@Model.Status</span>
+                    }
+                    else if (Model.Status == "Cancelled")
+                    {
+                        <span class="badge bg-danger fs-6">@Model.Status</span>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5>Order Information</h5>
+                        <dl class="row">
+                            <dt class="col-sm-5">Order Date:</dt>
+                            <dd class="col-sm-7">@Model.OrderDate.ToString("MMMM dd, yyyy HH:mm")</dd>
+
+                            <dt class="col-sm-5">Status:</dt>
+                            <dd class="col-sm-7">
+                                @if (Model.Status == "Pending")
+                                {
+                                    <span class="badge bg-warning">@Model.Status</span>
+                                }
+                                else if (Model.Status == "Processing")
+                                {
+                                    <span class="badge bg-info">@Model.Status</span>
+                                }
+                                else if (Model.Status == "Completed")
+                                {
+                                    <span class="badge bg-success">@Model.Status</span>
+                                }
+                                else if (Model.Status == "Cancelled")
+                                {
+                                    <span class="badge bg-danger">@Model.Status</span>
+                                }
+                            </dd>
+
+                            @if (!string.IsNullOrEmpty(Model.Notes))
+                            {
+                                <dt class="col-sm-5">Notes:</dt>
+                                <dd class="col-sm-7">@Model.Notes</dd>
+                            }
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Order Summary</h5>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Items Count:</span>
+                                    <strong>@Model.OrderItems.Count</strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Total Amount:</span>
+                                    <strong class="text-success fs-4">@Model.TotalAmount.ToString("C")</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="mb-3">Order Items</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@item.Product?.Name</strong>
+                                        @if (item.Product != null)
+                                        {
+                                            <br />
+                                            <small class="text-muted">@item.Product.Description</small>
+                                        }
+                                    </td>
+                                    <td>@item.UnitPrice.ToString("C")</td>
+                                    <td>@item.Quantity</td>
+                                    <td><strong class="text-success">@item.TotalPrice.ToString("C")</strong></td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="3" class="text-end"><strong>Grand Total:</strong></td>
+                                <td><strong class="text-success fs-5">@Model.TotalAmount.ToString("C")</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Orders
+                    </a>
+                    @if (Model.Status == "Pending")
+                    {
+                        <a asp-action="Cancel" asp-route-id="@Model.Id" class="btn btn-danger">
+                            <i class="bi bi-x-circle"></i> Cancel Order
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
